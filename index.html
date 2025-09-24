@@ -1,0 +1,420 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8" />
+<meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no" />
+<title>Heartbeat — Happy Birthday Avni</title>
+
+<!-- Fonts -->
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;600&family=Great+Vibes&display=swap" rel="stylesheet">
+
+<style>
+  :root{
+    --bg1: #020617;
+    --bg2: #061226;
+    --accent: #00ffc3;
+    --accent-2: #8be9ff;
+    --glow: rgba(11, 235, 180, 0.15);
+    --text: #e6f7ff;
+  }
+
+  *{box-sizing:border-box}
+  html,body{
+    height:100%;margin:0;
+    background: linear-gradient(180deg,var(--bg1),var(--bg2));
+    font-family:Inter,system-ui,-apple-system,Segoe UI,Roboto,"Helvetica Neue",Arial;
+    -webkit-tap-highlight-color: transparent;
+  }
+  body{
+    display:flex;
+    align-items:center;
+    justify-content:center;
+    color:var(--text);
+    overflow:hidden;
+    padding:12px;
+    transition: background 1.5s ease;
+  }
+  body.boosting{
+    background: linear-gradient(180deg,#ff758c,#ff7eb3,#ff9a9e,#fad0c4);
+  }
+
+  /* Stage */
+  .stage{
+    width:100%;
+    max-width:1100px;
+    height:100%;
+    max-height:700px;
+    background: linear-gradient(180deg, rgba(255,255,255,0.02), rgba(255,255,255,0.01));
+    border-radius:16px;
+    box-shadow: 0 10px 40px rgba(2,6,23,0.6), inset 0 1px 0 rgba(255,255,255,0.02);
+    position:relative;
+    overflow:hidden;
+    padding:16px;
+    display:flex;
+    flex-direction:column;
+    gap:12px;
+  }
+
+  header{
+    width:100%;
+    display:flex;
+    align-items:center;
+    justify-content:space-between;
+    gap:8px;
+    flex-wrap:wrap;
+  }
+
+  .title{
+    display:flex;
+    flex-direction:column;
+    gap:2px;
+    flex:1;
+    min-width:160px;
+  }
+
+  .title h1{
+    font-family: 'Great Vibes', cursive;
+    font-size: clamp(22px, 5vw, 46px);
+    margin:0;
+    color:var(--text);
+    text-shadow: 0 6px 20px rgba(0,0,0,0.6), 0 0 12px rgba(11,235,180,0.08);
+  }
+  .subtitle{
+    font-size:clamp(12px,2.8vw,15px);
+    opacity:0.72;
+    font-weight:600;
+  }
+
+  .controls{
+    display:flex;
+    gap:8px;
+    align-items:center;
+    flex-wrap:wrap;
+  }
+
+  .bpm{
+    background: rgba(255,255,255,0.02);
+    padding:6px 10px;
+    border-radius:10px;
+    border:1px solid rgba(255,255,255,0.03);
+    font-weight:600;
+    min-width:70px;
+    font-size:clamp(12px,3vw,15px);
+    text-align:center;
+  }
+
+  .boost-btn{
+    padding:8px 14px;
+    border-radius:12px;
+    background:transparent;
+    color:white;
+    border: 2px solid rgba(139,233,255,0.18);
+    cursor:pointer;
+    font-weight:700;
+    font-size:clamp(13px,3.2vw,15px);
+    letter-spacing:0.6px;
+    position:relative;
+    transition: transform 150ms ease;
+  }
+  .boost-btn:active{ transform: translateY(1px) scale(.997) }
+
+  .boost-btn.glow{
+    animation: boostGlow 1.6s infinite alternate;
+  }
+  @keyframes boostGlow{
+    from{ box-shadow: 0 6px 20px rgba(11,235,180,0.1); }
+    to{ box-shadow: 0 12px 48px rgba(255,120,180,0.4), 0 0 44px rgba(255,200,150,0.4); transform: translateY(-2px) }
+  }
+
+  .canvas-wrap{
+    width:100%;
+    flex:1 1 auto;
+    display:flex;
+    align-items:center;
+    justify-content:center;
+    position:relative;
+    min-height:200px;
+  }
+
+  canvas#ecg{
+    width:100%;
+    height:100%;
+    display:block;
+    background: linear-gradient(180deg, rgba(0,0,0,0.06), transparent);
+    border-radius:12px;
+    box-shadow: inset 0 0 60px rgba(11,235,180,0.02);
+  }
+
+  .heart-wrap{
+    position:absolute;
+    right:10px;
+    top:10px;
+    display:flex;
+    align-items:center;
+    z-index:6;
+    pointer-events:none;
+  }
+  .heart{
+    width:52px;
+    height:52px;
+    display:flex;
+    align-items:center;
+    justify-content:center;
+    border-radius:12px;
+    background: linear-gradient(180deg, rgba(11,235,180,0.08), rgba(139,233,255,0.04));
+    transition: transform 220ms cubic-bezier(.2,.9,.3,1);
+  }
+  .heart svg{ width:28px;height:28px; }
+  .heart.pulse{ transform: scale(1.2) rotate(6deg); }
+
+  .spikeMsg{
+    position:absolute;
+    left:50%;
+    top:16%;
+    transform:translateX(-50%) translateY(-12px);
+    background: rgba(0,0,0,0.35);
+    padding:6px 10px;
+    border-radius:10px;
+    color:var(--accent-2);
+    font-weight:700;
+    font-size:clamp(13px,3.4vw,18px);
+    opacity:0;
+    pointer-events:none;
+    text-align:center;
+  }
+  .spikeMsg.show{ animation: spikeIn 900ms ease forwards; }
+  @keyframes spikeIn{
+    0%{ opacity:0; transform:translateX(-50%) translateY(8px) scale(.95) }
+    60%{ opacity:1; transform:translateX(-50%) translateY(-8px) scale(1.05) }
+    100%{ opacity:1; transform:translateX(-50%) translateY(0) scale(1) }
+  }
+
+  .full-msg{
+    position:fixed;
+    inset:0;
+    display:flex;
+    align-items:center;
+    justify-content:center;
+    z-index:99;
+    pointer-events:none;
+    opacity:0;
+    padding:10px;
+    text-align:center;
+  }
+  .full-msg .text{
+    font-family: 'Great Vibes', cursive;
+    font-size: clamp(30px, 10vw, 100px);
+    color: white;
+    line-height:1.2;
+    text-shadow:
+      0 0 12px rgba(255,255,255,0.9),
+      0 0 30px rgba(255,200,60,0.6),
+      0 0 60px rgba(255,120,120,0.25),
+      0 10px 40px rgba(0,0,0,0.4);
+  }
+  .full-msg.show{ animation: fullIn 600ms ease forwards; pointer-events:auto; }
+  @keyframes fullIn{
+    from{ opacity:0; transform: scale(.95) }
+    to{ opacity:1; transform: scale(1) }
+  }
+</style>
+</head>
+<body>
+  <div class="stage">
+    <header>
+      <div class="title">
+        <h1>Happy Birthday — Avni</h1>
+        <div class="subtitle">ECG heartbeat — Bio student special</div>
+      </div>
+      <div class="controls">
+        <div class="bpm" id="bpmReadout">BPM: 72</div>
+        <button id="boostBtn" class="boost-btn">Boost Beat</button>
+      </div>
+    </header>
+
+    <div class="canvas-wrap">
+      <canvas id="ecg"></canvas>
+
+      <div class="heart-wrap">
+        <div class="heart" id="heart">
+          <svg viewBox="0 0 24 24" fill="none">
+            <path d="M12 21s-7.5-4.9-9.2-7.1C.8 11.5 3 7.8 6.6 7.4c1.9-.2 3.4.9 4.4 2 1-1.1 2.6-2.2 4.4-2 3.6.4 5.8 4.1 3.8 6.5C19.5 16.1 12 21 12 21z"
+              fill="url(#g1)"></path>
+            <defs>
+              <linearGradient id="g1" x1="0" x2="1">
+                <stop offset="0" stop-color="#ff9a9e"></stop>
+                <stop offset="1" stop-color="#ffd166"></stop>
+              </linearGradient>
+            </defs>
+          </svg>
+        </div>
+      </div>
+
+      <div class="spikeMsg" id="spikeMsg">Happy Birthday Avni 🎉</div>
+    </div>
+  </div>
+
+  <div class="full-msg" id="fullMsg">
+    <div class="text">Happy Birthday Avni 🎉</div>
+  </div>
+
+<script>
+/* --- SAME SCRIPT AS BEFORE (no changes needed) --- */
+const canvas = document.getElementById('ecg');
+const ctx = canvas.getContext('2d', { alpha: true });
+let W = 0, H = 0;
+function resizeCanvas(){
+  W = canvas.width = canvas.clientWidth * devicePixelRatio;
+  H = canvas.height = canvas.clientHeight * devicePixelRatio;
+  ctx.setTransform(devicePixelRatio, 0, 0, devicePixelRatio, 0, 0);
+}
+window.addEventListener('resize', resizeCanvas);
+resizeCanvas();
+
+/* Params */
+let baseBpm = 72, bpm = baseBpm;
+let boostActive = false;
+let pxPerSec = 180, offsetX = 0;
+
+/* Sparkle particles */
+let particles = [];
+
+/* Messages */
+const messages = [
+  "Happy Birthday Avni 🎉",
+  "Stay Awesome 💕",
+  "Shine Bright 🌟",
+  "Lots of Love ❤️",
+  "Keep Smiling 😊"
+];
+let msgIndex = 0;
+
+function secondsPerBeat(bpm) { return 60 / bpm; }
+
+/* ECG waveform */
+function ecgSegment(t){
+  const s = secondsPerBeat(bpm);
+  let y = Math.sin(t * 2 * Math.PI * 1.2) * 0.6;
+  const peakPos = 0.18 * s, peakWidth = 0.02 * s;
+  y += Math.exp(-((t-peakPos)**2)/(2*peakWidth**2)) * 18;
+  y += Math.exp(-((t-0.06*s)**2)/(2*(0.02*s)**2)) * 2.6;
+  y += Math.exp(-((t-0.36*s)**2)/(2*(0.05*s)**2)) * 4.2;
+  return -y;
+}
+
+/* Particle system */
+function addSparkle(x,y){
+  particles.push({x,y,alpha:1,vy:-0.3,size:3+Math.random()*2});
+}
+function updateParticles(){
+  particles.forEach(p=>{p.y+=p.vy; p.alpha-=0.02;});
+  particles=particles.filter(p=>p.alpha>0);
+  particles.forEach(p=>{
+    ctx.beginPath();
+    ctx.arc(p.x,p.y,p.size,0,Math.PI*2);
+    ctx.fillStyle=`rgba(255,255,200,${p.alpha})`;
+    ctx.fill();
+  });
+}
+
+let last=performance.now();
+function draw(now){
+  const dt=(now-last)/1000; last=now;
+  offsetX+=pxPerSec*dt;
+  ctx.clearRect(0,0,canvas.clientWidth,canvas.clientHeight);
+
+  const w=canvas.clientWidth,h=canvas.clientHeight,midY=h*0.5;
+  ctx.lineJoin="round";
+
+  /* Grid */
+  ctx.strokeStyle="rgba(255,255,255,0.04)";
+  ctx.lineWidth=0.5;
+  for(let x=0;x<w;x+=40){ctx.beginPath();ctx.moveTo(x,0);ctx.lineTo(x,h);ctx.stroke();}
+  for(let y=0;y<h;y+=30){ctx.beginPath();ctx.moveTo(0,y);ctx.lineTo(w,y);ctx.stroke();}
+
+  /* ECG line */
+  ctx.beginPath();
+  ctx.lineWidth=2.4;
+  const grad=ctx.createLinearGradient(0,0,w,0);
+  grad.addColorStop(0,'rgba(11,235,180,0.2)');
+  grad.addColorStop(1,'rgba(139,233,255,0.2)');
+  ctx.strokeStyle=grad;
+  ctx.shadowBlur=16;
+  ctx.shadowColor='rgba(11,235,180,0.5)';
+
+  const samples=Math.floor(w/3)+120;
+  for(let i=0;i<=samples;i++){
+    const x=(i/samples)*w;
+    const globalSec=(offsetX-x)/pxPerSec;
+    const sPerBeat=secondsPerBeat(bpm);
+    const t=globalSec%sPerBeat;
+    const yOff=ecgSegment(t);
+    const y=midY+yOff*1.6;
+    if(i===0)ctx.moveTo(x,y); else ctx.lineTo(x,y);
+  }
+  ctx.stroke();
+  ctx.shadowBlur=0;
+
+  updateParticles();
+  requestAnimationFrame(draw);
+}
+requestAnimationFrame(draw);
+
+/* UI */
+const heartEl=document.getElementById('heart');
+const bpmReadout=document.getElementById('bpmReadout');
+const spikeMsg=document.getElementById('spikeMsg');
+const boostBtn=document.getElementById('boostBtn');
+const fullMsg=document.getElementById('fullMsg');
+
+function triggerBeat(){
+  heartEl.classList.add('pulse');
+  setTimeout(()=>heartEl.classList.remove('pulse'),280);
+  spikeMsg.textContent=messages[msgIndex];
+  msgIndex=(msgIndex+1)%messages.length;
+  spikeMsg.classList.add('show');
+  setTimeout(()=>spikeMsg.classList.remove('show'),1200);
+
+  addSparkle(canvas.clientWidth/2,canvas.clientHeight*0.5);
+}
+
+function updateBpm(newBpm){
+  bpm=newBpm;
+  bpmReadout.textContent='BPM: '+Math.round(bpm);
+}
+
+let beatTimer=null;
+function startScheduler(){
+  if(beatTimer)clearInterval(beatTimer);
+  beatTimer=setInterval(triggerBeat,secondsPerBeat(bpm)*1000);
+}
+startScheduler();
+
+boostBtn.addEventListener('click',()=>{
+  if(boostActive)return;
+  boostActive=true;
+  document.body.classList.add("boosting");
+  boostBtn.classList.add('glow');
+  const prev=bpm;
+  updateBpm(prev*1.45);
+  startScheduler();
+  fullMsg.classList.add('show');
+  setTimeout(()=>{
+    updateBpm(baseBpm);
+    startScheduler();
+    boostBtn.classList.remove('glow');
+    fullMsg.classList.remove('show');
+    document.body.classList.remove("boosting");
+    boostActive=false;
+  },5000);
+});
+
+document.addEventListener('keydown',e=>{
+  if(e.code==='Space'){e.preventDefault();boostBtn.click();}
+});
+
+setInterval(()=>{bpmReadout.textContent='BPM: '+Math.round(bpm);},500);
+setTimeout(()=>triggerBeat(),400);
+</script>
+</body>
+</html>
